@@ -194,6 +194,8 @@ const cv=$('cv'),ctx=cv.getContext('2d'),sc=$('sc'),sp=$('sp');
 
 /* ===== légumes (vectoriel, sans contour) ===== */
 const SVG={
+ble:`<g stroke="#c98f2a" stroke-width="2.5" stroke-linecap="round"><path d="M22 58C22 40 24 26 26 10"/><path d="M34 58C34 40 34 26 34 8"/><path d="M44 58C42 42 40 28 40 14"/></g><g fill="#f2c14e">${[[26,10],[34,8],[40,14]].map(([x,y])=>[0,1,2,3,4].map(k=>`<ellipse cx="${x-3}" cy="${y+4+k*6}" rx="3" ry="5" transform="rotate(-25 ${x-3} ${y+4+k*6})"/><ellipse cx="${x+3}" cy="${y+4+k*6}" rx="3" ry="5" transform="rotate(25 ${x+3} ${y+4+k*6})"/>`).join('')).join('')}</g>`,
+pomme:`<path d="M30 16c-2-6 0-10 4-12" stroke="#6b4226" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33 12c6-4 12-2 14 2-6 2-10 2-14-2z" fill="#4cb35a"/><path d="M30 18c-6-4-20-2-20 14 0 14 10 24 20 22 10 2 20-8 20-22 0-16-14-18-20-14z" fill="#e2412f"/><path d="M30 18c6-4 20-2 20 14 0 14-10 24-20 22 8-8 10-26 0-36z" fill="#c93322"/><ellipse cx="20" cy="28" rx="4" ry="7" fill="#fff" opacity=".35"/>`,
 radis:`<path d="M30 20c-4-8-10-12-15-11 3 5 8 9 13 12zM30 20c4-8 10-12 15-11-3 5-8 9-13 12z" fill="#4cb35a"/><circle cx="30" cy="34" r="15" fill="#e0475f"/><path d="M30 49a15 15 0 0 0 15-15c0 7-7 13-15 13z" fill="#c2364d"/><path d="M30 49v9" stroke="#f3e6e8" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="24" cy="29" rx="3.5" ry="5" fill="#fff" opacity=".35"/>`,
 pommedeterre:`<ellipse cx="30" cy="34" rx="22" ry="16" fill="#d6ad6e" transform="rotate(-12 30 34)"/><ellipse cx="34" cy="38" rx="16" ry="10" fill="#c49858" transform="rotate(-12 34 38)"/><g fill="#a67c42"><circle cx="20" cy="30" r="1.8"/><circle cx="34" cy="26" r="1.8"/><circle cx="40" cy="38" r="1.8"/><circle cx="26" cy="41" r="1.8"/></g><ellipse cx="22" cy="27" rx="6" ry="3" fill="#fff" opacity=".25" transform="rotate(-12 22 27)"/>`,
 haricot:`<path d="M14 12c6 6 6 18 12 28s14 14 20 10c-6 6-18 2-24-8S10 20 14 12z" fill="#4cb35a"/><path d="M22 10c6 6 6 18 12 28s12 14 18 10c-6 6-16 2-22-8S18 18 22 10z" fill="#66c46c"/><path d="M14 12l-3-5M22 10l-2-5" stroke="#3f9b4a" stroke-width="2.5" stroke-linecap="round"/>`,
@@ -221,8 +223,13 @@ citrouille:`<path d="M30 14c1-6 4-9 8-9" stroke="#4c7a3d" stroke-width="4" fill=
 const IMG={};for(const k in SVG){const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 60 60">${SVG[k]}</svg>`);IMG[k]=im}
 const icoHTML=k=>`<svg viewBox="0 0 60 60">${SVG[k]}</svg>`;
 
-const CROP_LIST=[['carotte','Carottes'],['salade','Salades'],['radis','Radis'],['pommedeterre','Pommes de terre'],['tomate','Tomates'],['haricot','Haricots verts'],['poireau','Poireaux'],['courgette','Courgettes'],['choufleur','Choux-fleurs'],['brocoli','Brocolis'],['betterave','Betteraves'],['poivron','Poivrons'],['aubergine','Aubergines'],['artichaut','Artichauts'],['oignon','Oignons rosés'],['ail','Ail'],['echalote','Échalotes'],['petitpois','Petits pois'],['fraise','Fraises'],['mais','Maïs'],['tournesol','Tournesols'],['melon','Melons'],['pasteque','Pastèques'],['citrouille','Citrouilles']];
-const CROPS=CROP_LIST.map(([id,n],i)=>{const P=4*7**i;return{id,n,P,U:i?Math.round(300*15**(i-1)):0,C:2*P,M:Math.round(40*P)}});
+const WORLDS=[
+ {id:'bzh',n:'Bretagne',d:'Le pays des légumes',g:['#649f40','#6aa845'],sky:['#8ccbee','#dff1fa'],crops:[['carotte','Carottes'],['salade','Salades'],['radis','Radis'],['pommedeterre','Pommes de terre'],['tomate','Tomates'],['haricot','Haricots verts'],['poireau','Poireaux'],['courgette','Courgettes'],['choufleur','Choux-fleurs'],['artichaut','Artichauts']]},
+ {id:'pro',n:'Provence',d:'Soleil, fruits et tournesols',g:['#97a346','#a0ad50'],sky:['#7fc2f0','#fbefd2'],crops:[['poivron','Poivrons'],['aubergine','Aubergines'],['ail','Ail'],['oignon','Oignons rosés'],['tournesol','Tournesols'],['fraise','Fraises'],['melon','Melons'],['pasteque','Pastèques']]},
+ {id:'pla',n:'Grandes Plaines',d:'Céréales à perte de vue',g:['#8a9c3e','#93a648'],sky:['#9cc8e8','#f3e6c8'],crops:[['ble','Blé'],['mais','Maïs'],['betterave','Betteraves'],['petitpois','Petits pois'],['brocoli','Brocolis'],['echalote','Échalotes'],['pomme','Pommes'],['citrouille','Citrouilles']]}];
+const mkCrops=w=>w.crops.map(([id,n],i)=>{const P=4*7**i;return{id,n,P,U:i?Math.round(800*30**(i-1)):0,C:2*P,M:Math.round(40*P)}});
+let CROPS=mkCrops(WORLDS[0]);
+const WD=()=>WORLDS[st.world||0];
 const MILES=[10,25,50,100,150,200,300,400,500,750,1000];
 const CYCLE=4;
 const cycLv=lv=>Math.max(1.2,CYCLE*.985**(lv-1));
@@ -243,14 +250,15 @@ const TK={s:'idle',x:0,load:0,tm:0};
 /* ===== formules ===== */
 const mul=lv=>2**MILES.filter(m=>lv>=m).length;
 const workers=lv=>Math.min(5,1+Math.floor(lv/10));
-const starMul=()=>(1+.1*(st.stars||0))*(1+.25*(st.perm||0));
+const worldsDone=()=>WORLDS.filter((w,k)=>{const f=k===(st.world||0)?st.fields:(st.worlds||{})[k]?.fields;return f&&f.length>=w.crops.length}).length;
+const starMul=()=>(1+.1*(st.stars||0))*(1+.25*(st.perm||0))*2**worldsDone();
 const boostOn=()=>Date.now()<(st.boostEnd||0);
 const bm=()=>Date.now()<(st.boost3End||0)?3:boostOn()?2:1;
 const EVO=[100,250,500,1000],EVN=['Classique','Améliorée','Premium','Légendaire','Mythique'];
 const evo=i=>F()[i].ev||0;
 const evoCost=i=>{const f=F()[i];return CROPS[i].P*f.lv*mul(f.lv)*600*(evo(i)+1)*3**evo(i)};
 const prod=i=>CROPS[i].P*F()[i].lv*mul(F()[i].lv)*3**evo(i)*starMul()*bm()*wxMul()*season().m*(powOn('f'+i)?5:1)*evMul(i);
-const fCost=(i,n)=>{const lv=F()[i].lv,c=CROPS[i].C;return c*1.17**(lv-1)*(1.17**n-1)/.17};
+const fCost=(i,n)=>{const lv=F()[i].lv,c=CROPS[i].C;return c*1.18**(lv-1)*(1.18**n-1)/.18};
 const trCap=lv=>Math.round(30*lv*1.1**(lv-1))*(st.trXL?2:1);
 const tkCap=lv=>Math.round(45*lv*1.1**(lv-1))*(st.tkXL?2:1);
 const trSpd=lv=>Math.min(1350,170*(1+.05*(lv-1))*(st.trTurbo?1.5:1));
@@ -388,7 +396,7 @@ function pop(x,y,t,c){pops.push({x,y,t,c:c||'#f6c344',l:1})}
 function draw(T){const sy=sc.scrollTop-SAFE;ctx.setTransform(DPR,0,0,DPR,0,-sy*DPR);
 ctx.clearRect(0,sy,W,VH);
 if(sy<TOP+40){
- const g=ctx.createLinearGradient(0,-SAFE,0,200);g.addColorStop(0,'#8ccbee');g.addColorStop(1,'#dff1fa');ctx.fillStyle=g;ctx.fillRect(0,-SAFE-60,W,270+SAFE);
+ const g=ctx.createLinearGradient(0,-SAFE,0,200);g.addColorStop(0,WD().sky[0]);g.addColorStop(1,WD().sky[1]);ctx.fillStyle=g;ctx.fillRect(0,-SAFE-60,W,270+SAFE);
  const sg=ctx.createRadialGradient(W-64,96,4,W-64,96,60);sg.addColorStop(0,'rgba(255,244,200,1)');sg.addColorStop(.3,'rgba(255,236,170,.9)');sg.addColorStop(1,'rgba(255,236,170,0)');ctx.fillStyle=sg;ctx.fillRect(W-130,30,130,130);
  ctx.fillStyle='rgba(255,255,255,.92)';for(const[cx,cy,s,v]of[[.18,118,1,6],[.6,92,.75,4]]){const x=((cx*W+T*v)%(W+180))-90;fillRR(x-34*s,cy-8*s,80*s,18*s,9*s,'rgba(255,255,255,.92)');ctx.beginPath();ctx.arc(x,cy-6*s,14*s,0,7);ctx.arc(x+20*s,cy-12*s,17*s,0,7);ctx.fill()}
  ctx.fillStyle='#a9cf7c';ctx.beginPath();ctx.moveTo(0,178);ctx.bezierCurveTo(W*.25,150,W*.45,170,W*.62,160);ctx.bezierCurveTo(W*.8,150,W*.92,166,W,160);ctx.lineTo(W,210);ctx.lineTo(0,210);ctx.fill();
@@ -426,7 +434,7 @@ ctx.fillStyle='rgba(120,88,58,.45)';ctx.fillRect(PX-17,241,5,worldH()-241);ctx.f
 /* champs */
 const nF=F().length;
 for(let i=0;i<nF;i++){const y=rowY(i);if(y>sy+VH||y+ROW<sy)continue;const f=F()[i],c=CROPS[i],fr=FR[i];
- ctx.fillStyle=i%2?'#649f40':'#6aa845';ctx.fillRect(PX+30,y,W-PX-30,ROW);ctx.fillStyle='rgba(0,0,0,.06)';ctx.fillRect(PX+30,y,W-PX-30,2);
+ ctx.fillStyle=WD().g[i%2];ctx.fillRect(PX+30,y,W-PX-30,ROW);ctx.fillStyle='rgba(0,0,0,.06)';ctx.fillRect(PX+30,y,W-PX-30,2);
  const fx=PX+100,fw=W-fx-14;
  fillRR(fx,y+33,fw,ROW-56,12,'#6b4a31');fillRR(fx,y+30,fw,ROW-58,12,'#7d5638');
  for(let r=0;r<3;r++){const ry=y+44+r*30;fillRR(fx+10,ry,fw-20,14,7,'#6b4a31');fillRR(fx+10,ry,fw-20,5,3,'#8a6242')}
@@ -528,7 +536,7 @@ $('nameB').onclick=()=>msg(`<h3>Nom de la ferme</h3><p>Écris un prénom, et le 
 function quest(q){const k=Math.floor(q/5),j=q%5;
  if(k>=CROPS.length){const goal=1e3*10**(q-CROPS.length*5+30);return{t:'Gagne '+fmt(goal)+' € depuis le début',cur:st.run||0,goal,r:goal*.1}}
  const c=CROPS[k],f=F()[k],base=Math.max(30,c.P*25*starMul());
- if(j===0){if(k===0)return{t:'Carottes : niveau 5',cur:f?f.lv:0,goal:5,r:25};return{t:'Débloque : '+c.n,cur:F().length>k?1:0,goal:1,r:base}}
+ if(j===0){if(k===0)return{t:c.n+' : niveau 5',cur:f?f.lv:0,goal:5,r:25};return{t:'Débloque : '+c.n,cur:F().length>k?1:0,goal:1,r:base}}
  if(j===1)return{t:c.n+' : niveau 10',cur:f?f.lv:0,goal:10,r:base*2};
  if(j===2)return{t:'Embauche un chef : '+c.n,cur:f&&f.mgr?1:0,goal:1,r:base*3};
  if(j===3)return{t:'Tracteur : niveau '+(4*(k+1)),cur:st.tr.lv,goal:4*(k+1),r:base*2};
@@ -550,10 +558,10 @@ $('nInv').onclick=()=>{const g=gainStars(),now=st.stars||0;
  <div class="steps"><div><b>+</b><span>Si tu revends la ferme maintenant, tu gagnes <strong>${g} investisseur${g>1?'s':''}</strong>. Tu repars de zéro avec ce bonus.</span></div></div>
  ${g>0?`<button class="buy r" id="invGo">Revendre la ferme (+${g} ★)</button>`:`<p>Il te faut encore gagner de l'argent pour attirer ton premier investisseur.</p>`}<button class="buy d" id="invNo">Fermer</button>`,
  g>0?[['invGo',()=>msg(`<h3>Tu es sûr ?</h3><p>Champs, tracteur, camion et chefs repartent à zéro. Tu gardes tes ${now+g} investisseurs.</p><div class="row2"><button class="buy d" id="pNo">Annuler</button><button class="buy r" id="pYes">Revendre</button></div>`,[['pNo',null],['pYes',()=>prestige(g)]])],['invNo',null]]:[['invNo',null]])};
-function prestige(g){const keep={name:st.name,sound:st.sound,intro:true,stars:(st.stars||0)+g,boostEnd:st.boostEnd,boostNext:st.boostNext,gems:st.gems,skins:st.skins,skin:st.skin,av:st.av,troph:st.troph,streak:st.streak,dLast:st.dLast,ordersDone:st.ordersDone,golds:st.golds,perm:st.perm,total:st.total,offH:st.offH,evp:st.evp,tut:99,feed:st.feed,superChef:st.superChef,trTurbo:st.trTurbo,trXL:st.trXL,tkXL:st.tkXL,tskins:st.tskins,tskin:st.tskin,hskins:st.hskins,hskin:st.hskin,music:st.music,notif:st.notif};ORD=null;st=Object.assign(fresh(),keep);FR=[];syncFR();Object.assign(TR,{s:'idle',y:HANGY,k:0,load:0,tm:0});Object.assign(TK,{s:'idle',x:0,load:0,tm:0});GOLD=null;sc.scrollTop=0;sp.style.height=(worldH()+220+SAFE)+'px';save();hud();toast('Nouvelle ferme ! Bonus : +'+st.stars*10+' %');snd(1200,.4,.12)}
+function prestige(g){const keep={world:st.world||0,worlds:st.worlds,name:st.name,sound:st.sound,intro:true,stars:(st.stars||0)+g,boostEnd:st.boostEnd,boostNext:st.boostNext,gems:st.gems,skins:st.skins,skin:st.skin,av:st.av,troph:st.troph,streak:st.streak,dLast:st.dLast,ordersDone:st.ordersDone,golds:st.golds,perm:st.perm,total:st.total,offH:st.offH,evp:st.evp,tut:99,feed:st.feed,superChef:st.superChef,trTurbo:st.trTurbo,trXL:st.trXL,tkXL:st.tkXL,tskins:st.tskins,tskin:st.tskin,hskins:st.hskins,hskin:st.hskin,music:st.music,notif:st.notif};ORD=null;st=Object.assign(fresh(),keep);FR=[];syncFR();Object.assign(TR,{s:'idle',y:HANGY,k:0,load:0,tm:0});Object.assign(TK,{s:'idle',x:0,load:0,tm:0});GOLD=null;sc.scrollTop=0;sp.style.height=(worldH()+220+SAFE)+'px';save();hud();toast('Nouvelle ferme ! Bonus : +'+st.stars*10+' %');snd(1200,.4,.12)}
 /* ===== réglages ===== */
 $('nSet').onclick=()=>msg(`<h3>Réglages</h3><button class="buy d" id="sSnd">${st.sound===false?'Activer le son':'Couper le son'}</button><button class="buy d" id="sMus">${st.music===false?'Activer la musique':'Couper la musique'}</button>${APP?'':`<button class="buy d" id="sNot">Notifications : ${st.notif===false?'désactivées':'activées'}</button><p style="font-size:11px">Les notifications (caisses pleines, cadeau du jour) fonctionneront dans l'appli App Store.</p>`}<button class="buy d" id="sTut">Revoir le tutoriel</button><button class="buy d" id="sName">Changer le nom de la ferme</button><button class="buy r" id="sReset">Tout effacer</button><button class="buy" id="sOk">Fermer</button>`,
- [['sSnd',()=>{st.sound=st.sound===false;if(st.sound===false)musicStop();save();hud()}],['sMus',()=>{st.music=st.music===false;if(st.music===false)musicStop();else musicStart();save();$('nSet').onclick()}],['sNot',()=>{st.notif=st.notif===false;save();$('nSet').onclick()}],['sTut',()=>{st.tut=0;save();sc.scrollTop=0}],['sName',()=>$('nameB').onclick()],['sReset',()=>msg(`<h3>Tout effacer ?</h3><p>Ta progression et tes investisseurs seront perdus.</p><div class="row2"><button class="buy d" id="rNo">Annuler</button><button class="buy r" id="rYes">Effacer</button></div>`,[['rNo',null],['rYes',()=>{const n=st.name;st=fresh();st.name=n;st.intro=true;FR=[];syncFR();Object.assign(TR,{s:'idle',y:HANGY,k:0,load:0,tm:0});Object.assign(TK,{s:'idle',x:0,load:0,tm:0});sc.scrollTop=0;sp.style.height=(worldH()+220+SAFE)+'px';save();hud()}]])],['sOk',null]]);
+ [['sSnd',()=>{st.sound=st.sound===false;if(st.sound===false)musicStop();save();hud()}],['sMus',()=>{st.music=st.music===false;if(st.music===false)musicStop();else musicStart();save();$('nSet').onclick()}],['sNot',()=>{st.notif=st.notif===false;save();$('nSet').onclick()}],['sTut',()=>{st.tut=0;save();sc.scrollTop=0}],['sName',()=>$('nameB').onclick()],['sReset',()=>msg(`<h3>Tout effacer ?</h3><p>Ta progression et tes investisseurs seront perdus.</p><div class="row2"><button class="buy d" id="rNo">Annuler</button><button class="buy r" id="rYes">Effacer</button></div>`,[['rNo',null],['rYes',()=>{const n=st.name;st=fresh();st.name=n;st.intro=true;CROPS=mkCrops(WORLDS[0]);FR=[];syncFR();Object.assign(TR,{s:'idle',y:HANGY,k:0,load:0,tm:0});Object.assign(TK,{s:'idle',x:0,load:0,tm:0});sc.scrollTop=0;sp.style.height=(worldH()+220+SAFE)+'px';save();hud()}]])],['sOk',null]]);
 
 /* ===== utilitaires ===== */
 const APP=!!window.FT_APP;
@@ -625,7 +633,7 @@ const av=()=>st.av||(st.av={on:false,hair:'#5a3825',shirt:'#e06aa3'});
 function editAv(){const a=av();msg(`<h3>Mon perso</h3><p>Le premier ouvrier de chaque champ prend ce look.</p><button class="buy ${a.on?'g':'d'}" id="avOn">${a.on?'Perso activé':'Activer mon perso'}</button><p>Cheveux</p><div class="sw">${HAIRS.map(c=>`<button data-h="${c}" class="${a.hair===c?'on':''}" style="background:${c}" aria-label="Couleur de cheveux"></button>`).join('')}</div><p>Tenue</p><div class="sw">${SHIRTS.map(c=>`<button data-s="${c}" class="${a.shirt===c?'on':''}" style="background:${c}" aria-label="Couleur de tenue"></button>`).join('')}</div><button class="buy" id="avOk">OK</button>`,[['avOn',()=>{a.on=!a.on;save();editAv()}],['avOk',null]]);
  document.querySelectorAll('#msgBox .sw button').forEach(b=>b.onclick=()=>{if(b.dataset.h)a.hair=b.dataset.h;else a.shirt=b.dataset.s;a.on=true;save();editAv()})}
 /* ===== trophées ===== */
-const TRO=[['f3','Débloque 3 champs',()=>F().length>=3,5],['f8','Débloque 8 champs',()=>F().length>=8,10],['f15','Débloque 15 champs',()=>F().length>=15,20],['f24','Toutes les cultures',()=>F().length>=CROPS.length,60],
+const TRO=[['f3','Débloque 3 champs',()=>F().length>=3,5],['f6','Débloque 6 champs',()=>F().length>=6,10],['f24','Termine un monde',()=>worldsDone()>=1,40],['w2','Ouvre la Provence',()=>worldOpen(1),20],['w3','Ouvre les Grandes Plaines',()=>worldOpen(2),40],['wall','Termine les 3 mondes',()=>worldsDone()>=3,100],
 ['l25','Un champ au niveau 25',()=>F().some(f=>f.lv>=25),5],['l100','Un champ au niveau 100',()=>F().some(f=>f.lv>=100),20],['w5','Un champ avec 5 ouvriers',()=>F().some(f=>f.lv>=40),10],
 ['e1','Première variété évoluée',()=>F().some(f=>f.ev>0),30],['e4','Une variété Mythique',()=>F().some(f=>(f.ev||0)>=4),60],['c5','5 chefs embauchés',()=>F().filter(f=>f.mgr).length>=5,10],['m1','1 M € gagnés',()=>(st.total||0)>=1e6,5],['m2','1 Md € gagnés',()=>(st.total||0)>=1e9,15],['m3','1 Bn € gagnés',()=>(st.total||0)>=1e12,40],
 ['o5','5 commandes livrées',()=>(st.ordersDone||0)>=5,10],['o25','25 commandes livrées',()=>(st.ordersDone||0)>=25,30],['g10','10 caisses dorées',()=>(st.golds||0)>=10,10],
@@ -690,13 +698,13 @@ function openShop(){const g=st.gems||0;let html=`<h3>Boutique</h3><p><b class="g
   else{if((st.gems||0)<it.c||(it.ok&&!it.ok()))return;st.gems-=it.c;it.f();if(it.id==='ad')return;if(!/bag/.test(it.id))toast(it.n+' !')}
   snd(1000,.2,.1);save();hud();openShop()}]),['shOk',null]])}
 /* ===== menu ===== */
-function openMenu(){msg(`<h3>Menu</h3><div class="list"><div class="it"><span class="ic2"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#f6c344"/></svg></span><div><b>Investisseurs</b><small>★ ${st.stars||0} · +${(st.stars||0)*10} %</small></div><button id="mInv">Ouvrir</button></div>
+function openMenu(){msg(`<h3>Menu</h3><div class="list"><div class="it"><span class="ic2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#5aa0e0"/><path d="M5 9c3 1 4 4 7 3s3-5 6-4M7 17c2-2 5-1 6 1" stroke="#4cb35a" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span><div><b>Mondes</b><small>${WD().n} · ${worldsDone()} terminé${worldsDone()>1?'s':''}</small></div><button class="g" id="mWorld">Voir</button></div><div class="it"><span class="ic2"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#f6c344"/></svg></span><div><b>Investisseurs</b><small>★ ${st.stars||0} · +${(st.stars||0)*10} %</small></div><button id="mInv">Ouvrir</button></div>
  <div class="it"><span class="ic2"><svg viewBox="0 0 24 24"><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15" stroke="#e85a8a" stroke-width="2" fill="none"/></svg></span><div><b>Cadeau du jour</b><small>${st.dLast===dayKey()?'Déjà récupéré · série de '+(st.streak||1)+' j':'Disponible !'}</small></div>${st.dLast===dayKey()?'':'<button class="g" id="mDay">Ouvrir</button>'}</div>
  <div class="it"><span class="ic2"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="${av().hair}"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7z" fill="${av().shirt}"/></svg></span><div><b>Mon perso</b><small>${av().on?'Activé':'Désactivé'}</small></div><button id="mAv">Modifier</button></div>
  <div class="it"><span class="ic2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><div><b>Réglages</b><small>Son, nom, remise à zéro</small></div><button id="mSet">Ouvrir</button></div></div><button class="buy d" id="mnOk">Fermer</button>`,
- [['mInv',()=>$('nInv').onclick()],['mDay',()=>daily()],['mAv',editAv],['mSet',()=>$('nSet').onclick()],['mnOk',null]])}
+ [['mWorld',openWorlds],['mInv',()=>$('nInv').onclick()],['mDay',()=>daily()],['mAv',editAv],['mSet',()=>$('nSet').onclick()],['mnOk',null]])}
 $('evP').onclick=openEvent;$('nAnim').onclick=openAnim;$('nShop').onclick=openShop;$('nTro').onclick=openTro;$('nMenu').onclick=openMenu;$('gemB').onclick=openShop;
-function extraUI(){tutUI();{const e=eventNow();$('evP').classList.toggle('hide',!e);if(e)$('evT').textContent=e.n+' · '+Math.min(evProg(),EVG)+'/'+EVG}{const ks=powKeys(),r=ks.filter(k=>powReady(k)&&!powOn(k)).length;$('powN').textContent=r;$('powB').classList.toggle('zero',!r);$('powB').classList.toggle('ready',r>0);$('powB').classList.toggle('hide',!ks.length)}$('gm').textContent=st.gems||0;$('wxT').textContent=`${season().n}${WX.t==='rain'?' · pluie':WX.t==='storm'?' · orage':''}`;orderUI();const n=troClaimable();$('troT').textContent=n?n+' nouveau'+(n>1?'x':''):TRO.filter(troDone).length+' / '+TRO.length;$('nTro').classList.toggle('hot',n>0);
+function extraUI(){tutUI();{const e=eventNow();$('evP').classList.toggle('hide',!e);if(e)$('evT').textContent=e.n+' · '+Math.min(evProg(),EVG)+'/'+EVG}{const ks=powKeys(),r=ks.filter(k=>powReady(k)&&!powOn(k)).length;$('powN').textContent=r;$('powB').classList.toggle('zero',!r);$('powB').classList.toggle('ready',r>0);$('powB').classList.toggle('hide',!ks.length)}$('gm').textContent=st.gems||0;$('wxT').textContent=`${WD().n} · ${season().n}${WX.t==='rain'?' · pluie':WX.t==='storm'?' · orage':''}`;orderUI();const n=troClaimable();$('troT').textContent=n?n+' nouveau'+(n>1?'x':''):TRO.filter(troDone).length+' / '+TRO.length;$('nTro').classList.toggle('hot',n>0);
  let s=0;ANIM.forEach((a,k)=>s+=aRate(k));$('anT').textContent=s?fmt(s)+' €/s':(st.money>=ANIM[0].U?'À construire':'Bientôt');$('nAnim').classList.toggle('hot',!aLv(0)&&st.money>=ANIM[0].U);$('nMenu').classList.toggle('hot',st.dLast!==dayKey())}
 
 /* ===== événements à date ===== */
@@ -755,6 +763,14 @@ addEventListener('pointerdown',()=>{if(st.music!==false&&st.sound!==false)musicS
 document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop()});
 function coin(){snd(784,.1,.08);setTimeout(()=>snd(1047,.22,.07),80)}
 
+/* ===== mondes ===== */
+function worldData(k){if(k===(st.world||0))return{money:st.money,fields:st.fields,tr:st.tr,tk:st.tk,hangar:st.hangar,quest:st.quest};return (st.worlds||{})[k]||null}
+const worldOpen=k=>k===0||(()=>{const p=worldData(k-1);return !!(p&&p.fields&&p.fields.length>=WORLDS[k-1].crops.length)})();
+function goWorld(k){if(k===(st.world||0)||!worldOpen(k))return;st.worlds=st.worlds||{};st.worlds[st.world||0]=worldData(st.world||0);
+ const w=st.worlds[k]||{money:15,fields:[{lv:1,crate:0,mgr:false}],tr:{lv:1,mgr:false},tk:{lv:1,mgr:false},hangar:0,quest:0};Object.assign(st,JSON.parse(JSON.stringify(w)));st.world=k;CROPS=mkCrops(WORLDS[k]);
+ FR=[];syncFR();Object.assign(TR,{s:'idle',y:HANGY,k:0,load:0,tm:0});Object.assign(TK,{s:'idle',x:0,load:0,tm:0});GOLD=null;ORD=null;sc.scrollTop=0;sp.style.height=(worldH()+220+SAFE)+'px';save();hud();toast('Bienvenue en '+WORLDS[k].n+' !');snd(900,.3,.1)}
+function openWorlds(){msg(`<h3>Mondes</h3><p>Termine un monde (tous ses champs) pour ouvrir le suivant. Chaque monde terminé double la production partout.</p><div class="list">${WORLDS.map((w,k)=>{const d=worldData(k),open=worldOpen(k),cur=k===(st.world||0),n=d?d.fields.length:0,done=n>=w.crops.length;
+ return `<div class="it${open?'':' done'}"><span class="ic2">${icoHTML(w.crops[0][0])}</span><div><b>${w.n}${done?' ✓':''}</b><small>${open?(d?n+' / '+w.crops.length+' champs':'Nouveau monde à explorer'):'Termine '+WORLDS[k-1].n+' pour l\'ouvrir'} · ${w.d}</small></div>${cur?'<button disabled>Ici</button>':open?`<button class="g" id="wg${k}">Y aller</button>`:''}</div>`}).join('')}</div><button class="buy d" id="wOk">Fermer</button>`,[...WORLDS.map((w,k)=>[`wg${k}`,()=>goWorld(k)]),['wOk',null]])}
 /* ===== son ===== */
 let AC=null;function snd(f,d,v){if(st.sound===false)return;v=(v||.07)*.3;f=Math.min(f,1100);try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.25,AC.currentTime+d);g.gain.setValueAtTime(v||.07,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
@@ -773,7 +789,7 @@ if(i<F().length){const fy=rowY(i),fx=PX+100;
  if(x>fx-4&&x<fx+100&&y>fy&&y<fy+36)return openUp('f',i);
  if(x>W-56&&y>fy+ROW-52)return F()[i].mgr?usePow('f'+i):openUp('f',i);
  return startField(i)}
-if(i===F().length&&i<CROPS.length){const c=CROPS[i];if(st.money>=c.U){st.money-=c.U;F().push({lv:1,crate:0,mgr:false});syncFR();sp.style.height=(worldH()+220+SAFE)+'px';toast('Nouveau champ : '+c.n+' !');snd(990,.25,.1);save();hud()}else toast('Il te faut '+fmt(c.U)+' €')}
+if(i===F().length&&i<CROPS.length){const c=CROPS[i];if(st.money>=c.U){st.money-=c.U;F().push({lv:1,crate:0,mgr:false});syncFR();sp.style.height=(worldH()+220+SAFE)+'px';toast('Nouveau champ : '+c.n+' !');if(F().length>=CROPS.length){const nx=(st.world||0)+1;setTimeout(()=>msg(`<h3>${WD().n} terminé !</h3><p>Toute ta production est maintenant doublée, dans tous les mondes.</p>${nx<WORLDS.length?`<div class="big">${WORLDS[nx].n}</div><p>Nouveau monde débloqué : ${WORLDS[nx].d.toLowerCase()}.</p><button class="buy g" id="wNx">Y aller</button>`:''}<button class="buy d" id="wSt">Rester ici</button>`,[['wNx',()=>goWorld(nx)],['wSt',null]]),700)}snd(990,.25,.1);save();hud()}else toast('Il te faut '+fmt(c.U)+' €')}
 });
 
 /* ===== hors ligne ===== */
@@ -789,7 +805,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else
 addEventListener('pagehide',save);addEventListener('resize',resize);
 
 const h=window.claude?.hot;h?.snapshot?.(()=>st);
-function boot(d){if(d&&d.fields&&(d.total||0)>(st.total||0))st=Object.assign(fresh(),d);if(st.tut==null&&(F().length>1||F()[0].lv>3))st.tut=99;syncFR();resize();TR.y=HANGY;hud();
+function boot(d){if(d&&d.fields&&(d.total||0)>(st.total||0))st=Object.assign(fresh(),d);CROPS=mkCrops(WD());if(st.fields.length>CROPS.length)st.fields.length=CROPS.length;if(st.tut==null&&(F().length>1||F()[0].lv>3))st.tut=99;syncFR();resize();TR.y=HANGY;hud();
  if(!st.intro){st.intro=true;msg(`<h3>Bienvenue dans Farm Tycoon Inc. !</h3><p>Récolte, transporte, vends… et deviens le plus grand fermier de la région. On te guide pour les premiers pas.</p><button class="buy" id="inOk">C'est parti</button>`,[['inOk',null]]);st.dLast=dayKey();st.streak=1}else{if(daily())offline(true);else offline()}
  requestAnimationFrame(loop)}
 h?.ready?h.ready(boot):boot(h?.data??{});
