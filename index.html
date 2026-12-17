@@ -250,7 +250,7 @@ const FLAG={fr:'<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#2f4
  us:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/>'+[0,1,2,3,4,5,6].map(k=>`<rect y="${(k*2*20/13).toFixed(2)}" width="30" height="${(20/13).toFixed(2)}" fill="#c8202f"/>`).join('')+'<rect width="13" height="11" fill="#2f3f8a"/></svg>',
  br:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#2f9a4a"/><path d="M15 2L28 10 15 18 2 10z" fill="#f5d33a"/><circle cx="15" cy="10" r="4.5" fill="#2f3f8a"/></svg>',
  in:'<svg viewBox="0 0 30 20"><rect width="30" height="7" fill="#f59a1e"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#2f9a4a"/><circle cx="15" cy="10" r="2.4" fill="none" stroke="#2f3f8a" stroke-width=".8"/></svg>'};
-const mkCrops=w=>w.crops.map(([id,n],i)=>{const P=4*7**i;return{id,n,P,U:i?Math.round(800*30**(i-1)):0,C:2*P,M:Math.round(40*P)}});
+const mkCrops=w=>w.crops.map(([id,n],i)=>{const P=4*7**i;return{id,n,P,U:i?Math.round(1000*45**(i-1)):0,C:2*P,M:Math.round(40*P)}});
 let CROPS=mkCrops(WORLDS[0]);
 const WD=()=>WORLDS[st.world||0];
 const MILES=[10,25,50,100,150,200,300,400,500,750,1000];
@@ -275,16 +275,20 @@ const vehCost=(kind,n)=>{const idx=kind==='tr'?[0,1,3,5,7][n-1]:[0,2,5][n-1];ret
 
 /* ===== formules ===== */
 const mul=lv=>2**MILES.filter(m=>lv>=m).length;
+const BUILD_H=[0,0,0,0,.5,2,6,12];
+const building=f=>!!(f&&f.build&&f.build>Date.now());
+const buildLeft=f=>Math.max(0,(f.build||0)-Date.now());
+const hm=ms=>{const m=Math.ceil(ms/60000);return m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min'};
 const workers=lv=>Math.min(8,1+Math.floor(lv/15));
-const worldsDone=()=>WORLDS.filter((w,k)=>{const f=k===(st.world||0)?st.fields:(st.worlds||{})[k]?.fields;return f&&f.length>=w.crops.length}).length;
+const worldsDone=()=>WORLDS.filter((w,k)=>{const f=k===(st.world||0)?st.fields:(st.worlds||{})[k]?.fields;return f&&f.length>=w.crops.length&&f.every(x=>!x.build||x.build<=Date.now())}).length;
 const starMul=()=>(1+.1*(st.stars||0))*(1+.25*(st.perm||0))*2**worldsDone();
 const boostOn=()=>Date.now()<(st.boostEnd||0);
 const bm=()=>Date.now()<(st.boost3End||0)?3:boostOn()?2:1;
 const EVO=[100,250,500,1000],EVN=['Classique','Améliorée','Premium','Légendaire','Mythique'];
 const evo=i=>F()[i].ev||0;
 const evoCost=i=>{const f=F()[i];return CROPS[i].P*f.lv*mul(f.lv)*600*(evo(i)+1)*3**evo(i)};
-const prod=i=>CROPS[i].P*F()[i].lv*mul(F()[i].lv)*3**evo(i)*starMul()*bm()*wxMul()*season().m*(powOn('f'+i)?5:1)*evMul(i);
-const fCost=(i,n)=>{const lv=F()[i].lv,c=CROPS[i].C;return c*1.18**(lv-1)*(1.18**n-1)/.18};
+const prod=i=>building(F()[i])?0:CROPS[i].P*F()[i].lv*mul(F()[i].lv)*3**evo(i)*starMul()*bm()*wxMul()*season().m*(powOn('f'+i)?5:1)*evMul(i);
+const fCost=(i,n)=>{const lv=F()[i].lv,c=CROPS[i].C;return c*1.2**(lv-1)*(1.2**n-1)/.2};
 const trCap=lv=>Math.round(30*lv*1.1**(lv-1))*(st.trXL?2:1);
 const tkCap=lv=>Math.round(45*lv*1.1**(lv-1))*(st.tkXL?2:1);
 const trSpd=lv=>Math.min(1350,170*(1+.05*(lv-1))*(st.trTurbo?1.5:1));
@@ -465,6 +469,10 @@ for(let i=0;i<nF;i++){const y=rowY(i);if(y>sy+VH||y+ROW<sy)continue;const f=F()[
  const fx=PX+100,fw=W-fx-14;
  fillRR(fx,y+33,fw,ROW-56,12,'#6b4a31');fillRR(fx,y+30,fw,ROW-58,12,'#7d5638');
  for(let r=0;r<3;r++){const ry=y+44+r*30;fillRR(fx+10,ry,fw-20,14,7,'#6b4a31');fillRR(fx+10,ry,fw-20,5,3,'#8a6242')}
+ if(building(f)){fillRR(fx,y+30,fw,ROW-58,12,'#8a6a48');ctx.save();rr(fx,y+30,fw,ROW-58,12);ctx.clip();for(let k=-2;k<fw/26+2;k++){ctx.fillStyle=k%2?'#f2c14e':'#2a2a2a';ctx.beginPath();ctx.moveTo(fx+k*26,y+30);ctx.lineTo(fx+k*26+18,y+30);ctx.lineTo(fx+k*26+18-20,y+44);ctx.lineTo(fx+k*26-20,y+44);ctx.closePath();ctx.fill()}ctx.restore();
+  for(const cx of[fx+30,fx+fw-34]){ctx.fillStyle='#f08a24';ctx.beginPath();ctx.moveTo(cx,y+76);ctx.lineTo(cx-12,y+108);ctx.lineTo(cx+12,y+108);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(cx-7,y+90,14,4)}
+  ctx.save();ctx.globalAlpha=.35;ctx.drawImage(IMG[c.id],fx+fw/2-22,y+62,44,44);ctx.restore();
+  label(c.n+' · en construction',fx+fw/2,y+16);label(hm(buildLeft(f)),fx+fw/2,y+118,'#f6c344');hand(fx+fw-40,y+60,T);continue}
  const im=IMG[c.id];const n=Math.max(2,Math.floor((fw-20)/38));for(let k=0;k<n;k++)for(let r=0;r<2;r++){const gx=fx+12+k*((fw-44)/(n-1||1)),gy=y+36+r*34;ctx.drawImage(im,gx,gy,30,30)}
  if(fr.broken){fillRR(fx,y+30,fw,ROW-58,12,'rgba(40,45,55,.55)');ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(fx+fw*.3,y+40);ctx.lineTo(fx+fw*.4,y+70);ctx.lineTo(fx+fw*.33,y+75);ctx.lineTo(fx+fw*.45,y+100);ctx.stroke();label('Orage : touche pour réparer',fx+fw/2+10,y+80,'#e85a4f');hand(fx+fw*.7,y+60,T)}
  label(c.n+(f.ev?' '+'★'.repeat(f.ev):''),fx+fw-56-(f.ev?6*f.ev:0),y+16);
@@ -487,7 +495,7 @@ for(let i=0;i<nF;i++){const y=rowY(i);if(y>sy+VH||y+ROW<sy)continue;const f=F()[
 if(nF<CROPS.length){const y=rowY(nF),c=CROPS[nF],ok=st.money>=c.U;ctx.fillStyle='#5a9139';ctx.fillRect(PX+30,y,W-PX-30,200);
  fillRR(PX+56,y+28,W-PX-74,112,16,'rgba(16,24,19,.86)');
  ctx.save();ctx.globalAlpha=ok?1:.45;ctx.drawImage(IMG[c.id],PX+74,y+54,56,56);ctx.restore();
- txt('Nouveau champ',PX+146,y+60,16,'#fff',800,'left');txt(c.n,PX+146,y+82,13,'#9db0a3',600,'left');
+ txt('Nouveau champ',PX+146,y+60,16,'#fff',800,'left');txt(c.n+((BUILD_H[nF]||0)?' · '+hm(BUILD_H[nF]*3600000):''),PX+146,y+82,12,'#9db0a3',600,'left');
  fillRR(PX+146,y+98,Math.min(150,W-PX-170),30,9,ok?'#46c36a':'#2a3a30');txt(fmt(c.U)+' €',PX+146+Math.min(150,W-PX-170)/2,y+113.5,13,ok?'#10241a':'#9db0a3',800)}
 for(let vi=TRS.length-1;vi>=0;vi--){const V=TRS[vi];tractor(PX+(V.s==='idle'||V.s==='wait'?-vi*3:0),V.y-(V.s==='idle'||V.s==='wait'?vi*6:0),V.load,V.s==='down'||V.s==='up',T);if(V.load>0&&V.s!=='idle')label(fmt(V.load),PX,V.y-54,'#f6c344')}
 if(TR.s==='idle'&&!st.tr.mgr)hand(PX,HANGY+86,T);
@@ -505,7 +513,7 @@ function startField(i){const fr=FR[i];if(fr.broken){fr.broken=false;toast('Champ
 function startTractor(){let any=false;TRS.forEach((V,i)=>{if(V.s==='idle'){V.s='wait';V.tm=i*.25;V.k=0;V.load=0;any=true}});if(any)snd(300,.1)}
 function startTruck(){let any=false;TKS.forEach((V,i)=>{if(V.s==='idle'){V.s='wait';V.tm=i*.6;any=true}});if(any)snd(260,.1)}
 function update(dt){wxUpdate(dt);tutUpdate();ordUpdate(dt);animUpdate(dt);
-F().forEach((f,i)=>{const fr=FR[i];if(f.mgr&&fr.s==='idle'&&!fr.broken){fr.s='work';fr.t=0}
+F().forEach((f,i)=>{const fr=FR[i];if(building(f)){fr.s='idle';return}if(f.mgr&&fr.s==='idle'&&!fr.broken){fr.s='work';fr.t=0}
  if(fr.s==='work'){fr.t+=dt/cyc(i);if(fr.t>=1){const g=prod(i);f.crate+=g;onHarvest(i,g);fr.s='idle';fr.t=0;const y=rowY(i);pop(PX+56,y+ROW-74,'+'+fmt(g),'#ffffff')}}});
 /* tracteurs */
 syncVeh();
@@ -729,6 +737,10 @@ function openShop(){const g=st.gems||0;let html=`<h3>Boutique</h3><p><b class="g
   else if(it.once){if(st[it.once]||(st.gems||0)<it.c)return;st.gems-=it.c;st[it.once]=true;toast(it.n+' !')}
   else{if((st.gems||0)<it.c||(it.ok&&!it.ok()))return;st.gems-=it.c;it.f();if(it.id==='ad')return;if(!/bag/.test(it.id))toast(it.n+' !')}
   snd(1000,.2,.1);save();hud();openShop()}]),['shOk',null]])}
+/* ===== pubs récompensées (simulées hors appli) ===== */
+let adDone=null;
+function adWatch(cb){adDone=cb||null;let t=5;msg(`<h3>Vidéo</h3><p>Version test : ici s'affichera une vraie pub.</p><div class="big" id="adC">${t}</div><button class="buy d" id="adX">Annuler</button>`,[['adX',()=>{clearInterval(iv);adDone=null}]]);
+ const iv=setInterval(()=>{t--;const c=$('adC');if(!c){clearInterval(iv);return}c.textContent=t;if(t<=0){clearInterval(iv);$('mMsg').classList.add('hide');const d=adDone;adDone=null;if(d){d()}else{st.gems=(st.gems||0)+5;toast('+5 gemmes !')}save();hud()}},1000)}
 /* ===== menu ===== */
 function openMenu(){msg(`<h3>Menu</h3><div class="list"><div class="it"><span class="ic2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#5aa0e0"/><path d="M5 9c3 1 4 4 7 3s3-5 6-4M7 17c2-2 5-1 6 1" stroke="#4cb35a" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span><div><b>Pays</b><small>${WD().n} · ${worldsDone()} terminé${worldsDone()>1?'s':''} sur ${WORLDS.length}</small></div><button class="g" id="mWorld">Voir</button></div><div class="it"><span class="ic2"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#f6c344"/></svg></span><div><b>Investisseurs</b><small>★ ${st.stars||0} · +${(st.stars||0)*10} %</small></div><button id="mInv">Ouvrir</button></div>
  <div class="it"><span class="ic2"><svg viewBox="0 0 24 24"><path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15" stroke="#e85a8a" stroke-width="2" fill="none"/></svg></span><div><b>Cadeau du jour</b><small>${st.dLast===dayKey()?'Déjà récupéré · série de '+(st.streak||1)+' j':'Disponible !'}</small></div>${st.dLast===dayKey()?'':'<button class="g" id="mDay">Ouvrir</button>'}</div>
@@ -803,6 +815,14 @@ function goWorld(k){if(k===(st.world||0)||!worldOpen(k))return;st.worlds=st.worl
  FR=[];syncFR();TRS.length=1;TKS.length=1;Object.assign(TR,{s:'idle',y:HANGY,k:0,load:0,tm:0});Object.assign(TK,{s:'idle',x:0,load:0,tm:0});syncVeh();GOLD=null;ORD=null;sc.scrollTop=0;sp.style.height=(worldH()+220+SAFE)+'px';save();hud();toast('Direction : '+WORLDS[k].n+' !');snd(900,.3,.1)}
 function openWorlds(){msg(`<h3>Pays</h3><p>Termine un pays (tous ses champs) pour ouvrir le suivant. Chaque pays terminé double ta production partout.</p><div class="list">${WORLDS.map((w,k)=>{const d=worldData(k),open=worldOpen(k),cur=k===(st.world||0),n=d?d.fields.length:0,done=n>=w.crops.length;
  return `<div class="it${open?'':' done'}"><span class="ic2" style="padding:6px">${FLAG[w.id]}</span><div><b>${w.n}${done?' ✓':''}</b><small>${open?(d?n+' / '+w.crops.length+' champs':'Nouveau pays à explorer'):'Termine : '+WORLDS[k-1].n} · ${w.d}</small></div>${cur?'<button disabled>Ici</button>':open?`<button class="g" id="wg${k}">Y aller</button>`:''}</div>`}).join('')}</div><button class="buy d" id="wOk">Fermer</button>`,[...WORLDS.map((w,k)=>[`wg${k}`,()=>goWorld(k)]),['wOk',null]])}
+/* ===== construction ===== */
+function openBuild(i){const f=F()[i];if(!building(f))return;const left=buildLeft(f),gc=Math.max(1,Math.ceil(left/360000));
+ msg(`<h3>Construction en cours</h3><p>Champ de ${CROPS[i].n.toLowerCase()}</p><div class="big">${hm(left)}</div>
+ ${APP?'':`<button class="buy g" id="bVid">Regarder une vidéo : −30 min</button>`}
+ <button class="buy" id="bGem" ${(st.gems||0)>=gc?'':'disabled'}>Terminer tout de suite<br><small>${gc} gemmes</small></button>
+ <button class="buy d" id="bNo">Patienter</button>`,
+ [['bVid',()=>adWatch(()=>{f.build-=1800000;save();if(building(f))openBuild(i);else{toast('Champ terminé !');snd(1100,.3,.1)}})],
+  ['bGem',()=>{if((st.gems||0)<gc)return;st.gems-=gc;f.build=Date.now();save();hud();toast('Champ terminé !');snd(1100,.3,.1)}],['bNo',null]])}
 /* ===== son ===== */
 let AC=null;function snd(f,d,v){if(st.sound===false)return;v=(v||.07)*.3;f=Math.min(f,1100);try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,AC.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.25,AC.currentTime+d);g.gain.setValueAtTime(v||.07,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
@@ -817,11 +837,12 @@ if(y<TOP-12){
  return}
 if(x<PX+34){if(y<TOP+20)return openUp('tr');return startTractor()}
 const i=Math.floor((y-TOP)/ROW);
+if(i<F().length&&building(F()[i]))return openBuild(i);
 if(i<F().length){const fy=rowY(i),fx=PX+100;
  if(x>fx-4&&x<fx+100&&y>fy&&y<fy+36)return openUp('f',i);
  if(x>W-56&&y>fy+ROW-52)return F()[i].mgr?usePow('f'+i):openUp('f',i);
  return startField(i)}
-if(i===F().length&&i<CROPS.length){const c=CROPS[i];if(st.money>=c.U){st.money-=c.U;F().push({lv:1,crate:0,mgr:false});syncFR();sp.style.height=(worldH()+220+SAFE)+'px';toast('Nouveau champ : '+c.n+' !');if(F().length>=CROPS.length){const nx=(st.world||0)+1;setTimeout(()=>msg(`<h3>${WD().n} terminé !</h3><p>Toute ta production est maintenant doublée, dans tous les pays.</p>${nx<WORLDS.length?`<div class="big">${WORLDS[nx].n}</div><p>Nouveau pays débloqué : ${WORLDS[nx].d.toLowerCase()}.</p><button class="buy g" id="wNx">Y aller</button>`:''}<button class="buy d" id="wSt">Rester ici</button>`,[['wNx',()=>goWorld(nx)],['wSt',null]]),700)}snd(990,.25,.1);save();hud()}else toast('Il te faut '+fmt(c.U)+' €')}
+if(i===F().length&&i<CROPS.length){const c=CROPS[i];if(F().some(building)){toast('Termine d\'abord la construction en cours');return}if(st.money>=c.U){st.money-=c.U;const bh=BUILD_H[i]||0;F().push({lv:1,crate:0,mgr:false,...(bh?{build:Date.now()+bh*3600000}:{})});if(bh)setTimeout(()=>openBuild(i),500);syncFR();sp.style.height=(worldH()+220+SAFE)+'px';toast('Nouveau champ : '+c.n+' !');if(F().length>=CROPS.length){const nx=(st.world||0)+1;setTimeout(()=>msg(`<h3>${WD().n} terminé !</h3><p>Toute ta production est maintenant doublée, dans tous les pays.</p>${nx<WORLDS.length?`<div class="big">${WORLDS[nx].n}</div><p>Nouveau pays débloqué : ${WORLDS[nx].d.toLowerCase()}.</p><button class="buy g" id="wNx">Y aller</button>`:''}<button class="buy d" id="wSt">Rester ici</button>`,[['wNx',()=>goWorld(nx)],['wSt',null]]),700)}snd(990,.25,.1);save();hud()}else toast('Il te faut '+fmt(c.U)+' €')}
 });
 
 /* ===== hors ligne ===== */
