@@ -24,7 +24,7 @@ body{font:600 15px/1.35 Inter,system-ui,sans-serif;color:var(--txt);font-feature
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+.gb{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.gb svg{width:15px;height:15px}</style>
 </head>
 <body>
 <style>
@@ -735,9 +735,9 @@ const SHOP=[
 function openShop(){const g=st.gems||0;let html=`<h3>Boutique</h3><p><b class="gm">${g} gemmes</b></p>`,sec='';
  for(const it of SHOP){if(APP&&it.id==='ad')continue;if(it.sec!==sec){sec=it.sec;html+=`<p class="shh">${sec}</p>`}
   let state='',btn='',dis=false;
-  if(it.skin){const[set,eq,id]=it.skin,has=own(set,id)||(set==='skins'&&id==='green'),on=(st[eq]||'')===id;state=on?'Équipé':has?'Acheté':it.c+' gemmes';btn=on?'':has?'Équiper':'Acheter';dis=!on&&!has&&g<it.c}
-  else if(it.once){const has=!!st[it.once];state=has?'Acheté':it.d+' · '+it.c+' gemmes';btn=has?'':'Acheter';dis=g<it.c}
-  else{state=it.d+(it.c?' · '+it.c+' gemmes':'');btn=it.id==='ad'?'Regarder':'Acheter';dis=g<it.c||(it.ok&&!it.ok())}
+  if(it.skin){const[set,eq,id]=it.skin,has=own(set,id)||(set==='skins'&&id==='green'),on=(st[eq]||'')===id;state=on?'Équipé':has?'Acheté':'Skin';btn=on?'':has?'Équiper':`<span class="gb">${ICO.gem}${it.c}</span>`;dis=!on&&!has&&g<it.c}
+  else if(it.once){const has=!!st[it.once];state=has?'Acheté':it.d;btn=has?'':`<span class="gb">${ICO.gem}${it.c}</span>`;dis=g<it.c}
+  else{state=it.d;btn=it.id==='ad'?'Regarder':it.c?`<span class="gb">${ICO.gem}${it.c}</span>`:'Gratuit';dis=g<it.c||(it.ok&&!it.ok())}
   html+=`<div class="it"><span class="ic2">${it.ico}</span><div><b>${it.n}</b><small>${state}</small></div>${btn?`<button id="sh_${it.id}" class="${it.id==='ad'?'g':''}" ${dis?'disabled':''}>${btn}</button>`:''}</div>`}
  if(!APP)html+=`<p class="shh">Packs de gemmes</p>${[['Offre de départ','250 gemmes + Tracteur doré · une seule fois','2,99 €'],['Poignée de gemmes','100 gemmes','1,99 €'],['Sac de gemmes','550 gemmes','8,99 €'],['Coffre de gemmes','1 200 gemmes','17,99 €'],['Montagne de gemmes','3 000 gemmes','39,99 €'],['Pass fermier','Pubs retirées + 20 gemmes par jour pendant 30 j','6,99 €']].map(([n,d,p])=>`<div class="it"><span class="ic2">${ICO.gem}</span><div><b>${n}</b><small>${d}</small></div><button disabled>${p}</button></div>`).join('')}<p style="font-size:11px">Pubs et achats réels : actifs dans la version App Store. Prix indicatifs.</p>`;html+=`<button class="buy d" id="shOk">Fermer</button>`;
  msg(html,[...SHOP.map(it=>[`sh_${it.id}`,()=>{
