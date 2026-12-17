@@ -61,6 +61,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .mile i{display:block;height:6px;border-radius:9px;background:var(--row);margin-top:6px;overflow:hidden}
 .mile i b{display:block;height:100%;background:linear-gradient(90deg,#f6c344,#ff8a3d);border-radius:9px}
 .mult{display:flex;gap:6px;background:var(--row);border-radius:12px;padding:4px}
+.vtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.vtabs button{flex:none;min-height:44px;padding:4px 12px;border-radius:10px;background:var(--row);font:700 13px Inter;color:var(--mut);display:flex;flex-direction:column;align-items:center}
+.vtabs button small{font:600 11px Inter}
+.vtabs button.on{background:#2f4537;color:var(--txt);outline:2px solid var(--green)}
 .mult button{flex:1;min-height:38px;border-radius:9px;font:700 14px Inter;color:var(--mut)}
 .mult button.on{background:#2f4537;color:var(--txt)}
 .buy{width:100%;min-height:56px;border-radius:14px;background:linear-gradient(180deg,#ff9a52,#f2762b);color:#fff;font:800 16px/1.1 Inter;box-shadow:0 4px 0 #c55a1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:transform .08s}
@@ -177,6 +181,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 <div class="modal hide" id="mUp"><div class="box">
   <div class="hd"><span class="ic" id="uIco"></span><div><h3 id="uT"></h3><p id="uL"></p></div><button class="x" data-close aria-label="Fermer"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="vtabs" id="uV"></div>
   <div class="stats" id="uS"></div>
   <div class="mile" id="uM"></div>
   <div class="mult"><button data-n="1" class="on">x1</button><button data-n="10">x10</button><button data-n="max">Max</button></div>
@@ -270,7 +275,8 @@ let FR=[];const syncFR=()=>{while(FR.length<F().length)FR.push({s:'idle',t:0})};
 const TR={s:'idle',y:0,k:0,load:0,tm:0};
 const TK={s:'idle',x:0,load:0,tm:0};
 const TRS=[TR],TKS=[TK],TRMAX=5,TKMAX=3;
-function syncVeh(){const a=Math.min(TRMAX,st.tr.n||1),b=Math.min(TKMAX,st.tk.n||1);while(TRS.length<a)TRS.push({s:'idle',y:HANGY,k:0,load:0,tm:0});TRS.length=a;while(TKS.length<b)TKS.push({s:'idle',x:0,load:0,tm:0});TKS.length=b}
+function normVeh(){for(const o of[st.tr,st.tk]){const n=o.n||1;if(!Array.isArray(o.lvs))o.lvs=Array(n).fill(o.lv||1);while(o.lvs.length<n)o.lvs.push(1);o.lvs.length=n;o.lv=Math.max(...o.lvs)}}
+function syncVeh(){normVeh();const a=Math.min(TRMAX,st.tr.n||1),b=Math.min(TKMAX,st.tk.n||1);while(TRS.length<a)TRS.push({s:'idle',y:HANGY,k:0,load:0,tm:0});TRS.length=a;while(TKS.length<b)TKS.push({s:'idle',x:0,load:0,tm:0});TKS.length=b}
 const vehCost=(kind,n)=>{const idx=kind==='tr'?[0,1,3,5,7][n-1]:[0,2,5][n-1];return CROPS[Math.min(idx,CROPS.length-1)].U*(kind==='tr'?1.5:2)};
 
 /* ===== formules ===== */
@@ -294,6 +300,7 @@ const tkCap=lv=>Math.round(45*lv*1.1**(lv-1))*(st.tkXL?2:1);
 const trSpd=lv=>Math.min(1350,170*(1+.05*(lv-1))*(st.trTurbo?1.5:1));
 const tkSpd=lv=>Math.min(900,90*(1+.05*(lv-1)));
 const sCost=(base,lv,n)=>base*1.22**(lv-1)*(1.22**n-1)/.22;
+const vCost=(b,lv,n)=>sCost(b,lv,n)*.7;
 const TRB=20,TKB=30,TRM=400,TKM=600;
 function maxN(costFn){let n=0;while(n<500&&costFn(n+1)<=st.money)n++;return n}
 function fmt(n){if(n<1e3)return Math.floor(n).toString();const u=['','k','M','Md','Bn','Bd','Tn','Td','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd'];const e=Math.min(u.length-1,Math.floor(Math.log10(n)/3));return(n/10**(e*3)).toFixed(e&&n/10**(e*3)<100?2:1).replace('.',',')+' '+u[e]}
@@ -457,7 +464,7 @@ if(sy<TOP+40){
  for(let vi=TKS.length-1;vi>=0;vi--){const V=TKS[vi],x=(V.x||175)-(V.s==='idle'||V.s==='wait'||V.s==='load'?vi*10:0);truck(x,232,V.load,V.s==='back'?-1:1,V.s==='go'||V.s==='back',T);if(V.load>0)label(fmt(V.load),x-8,184,'#f6c344')}
  const tx=TK.x||175;
  if(TK.s==='idle'&&!st.tk.mgr)hand(tx,176,T);
- badge('Camion · '+st.tk.lv,W-136,HANGY+10,'#2f6fdc',st.money>=sCost(TKB,st.tk.lv,1));
+ normVeh();badge((st.tk.n||1)>1?'Camions ×'+st.tk.n:'Camion · '+st.tk.lv,W-136,HANGY+10,'#2f6fdc',st.money>=vCost(TKB,Math.min(...st.tk.lvs),1));
 }
 /* chemin */
 const pg=ctx.createLinearGradient(PX-30,0,PX+30,0);pg.addColorStop(0,'#a9825a');pg.addColorStop(.5,'#bd9468');pg.addColorStop(1,'#a9825a');ctx.fillStyle=pg;ctx.fillRect(PX-30,241,60,worldH()-241);
@@ -499,7 +506,7 @@ if(nF<CROPS.length){const y=rowY(nF),c=CROPS[nF],ok=st.money>=c.U;ctx.fillStyle=
  fillRR(PX+146,y+98,Math.min(150,W-PX-170),30,9,ok?'#46c36a':'#2a3a30');txt(fmt(c.U)+' €',PX+146+Math.min(150,W-PX-170)/2,y+113.5,13,ok?'#10241a':'#9db0a3',800)}
 for(let vi=TRS.length-1;vi>=0;vi--){const V=TRS[vi];tractor(PX+(V.s==='idle'||V.s==='wait'?-vi*3:0),V.y-(V.s==='idle'||V.s==='wait'?vi*6:0),V.load,V.s==='down'||V.s==='up',T);if(V.load>0&&V.s!=='idle')label(fmt(V.load),PX,V.y-54,'#f6c344')}
 if(TR.s==='idle'&&!st.tr.mgr)hand(PX,HANGY+86,T);
-if(sy<TOP+60)badge('Tracteur · '+st.tr.lv,PX+40,HANGY+10,'#2f8f4a',st.money>=sCost(TRB,st.tr.lv,1));
+if(sy<TOP+60)badge((st.tr.n||1)>1?'Tracteurs ×'+st.tr.n:'Tracteur · '+st.tr.lv,PX+40,HANGY+10,'#2f8f4a',st.money>=vCost(TRB,Math.min(...st.tr.lvs),1));
 drawSmoke(1/60);if(GOLD)(eventNow()?giftBox:goldCrate)(GOLD,T);tutDraw(T);for(const p of pops){ctx.globalAlpha=Math.max(0,p.l);ctx.font='800 16px Inter, system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillText(p.t,p.x,p.y+1.5);ctx.fillStyle=p.c;ctx.fillText(p.t,p.x,p.y)}ctx.globalAlpha=1;wxDraw(T);evDraw(T)}
 
 /* ===== logique ===== */
@@ -517,8 +524,7 @@ F().forEach((f,i)=>{const fr=FR[i];if(building(f)){fr.s='idle';return}if(f.mgr&&
  if(fr.s==='work'){fr.t+=dt/cyc(i);if(fr.t>=1){const g=prod(i);f.crate+=g;onHarvest(i,g);fr.s='idle';fr.t=0;const y=rowY(i);pop(PX+56,y+ROW-74,'+'+fmt(g),'#ffffff')}}});
 /* tracteurs */
 syncVeh();
-const sp=trSpd(st.tr.lv)*(powOn('tr')?3:1),cap=trCap(st.tr.lv)*bm()*starMul();
-TRS.forEach((V,vi)=>{
+TRS.forEach((V,vi)=>{const L=st.tr.lvs[vi]||1,sp=trSpd(L)*(powOn('tr')?3:1),cap=trCap(L)*bm()*starMul();
 if(V.s==='idle'){V.y=HANGY;if(st.tr.mgr){V.s='wait';V.tm=vi===0?0:.25;V.k=0;V.load=0}}
 else if(V.s==='wait'){V.tm-=dt;V.y=HANGY;if(V.tm<=0)V.s='down'}
 else if(V.s==='down'){const ty=rowY(V.k)+ROW-50;V.y=Math.min(ty,V.y+sp*dt);if(V.y>=ty){V.s='pick';V.tm=.35}}
@@ -526,8 +532,8 @@ else if(V.s==='pick'){V.tm-=dt;if(V.tm<=0){const f=F()[V.k];const take=Math.min(
 else if(V.s==='up'){V.y=Math.max(HANGY,V.y-sp*1.3*dt);if(V.y<=HANGY){V.s='drop';V.tm=.4}}
 else if(V.s==='drop'){V.tm-=dt;if(V.tm<=0){st.hangar+=V.load;if(V.load>0)pop(58,86,'+'+fmt(V.load),'#ffffff');V.load=0;V.s='idle'}}});
 /* camions */
-const ts=tkSpd(st.tk.lv),tc=tkCap(st.tk.lv)*bm()*starMul()*(powOn('tk')?5:1),xa=175,xb=W-80;
-TKS.forEach((V,vi)=>{if(!V.x)V.x=xa;
+const xa=175,xb=W-80;
+TKS.forEach((V,vi)=>{const L=st.tk.lvs[vi]||1,ts=tkSpd(L),tc=tkCap(L)*bm()*starMul()*(powOn('tk')?5:1);if(!V.x)V.x=xa;
 if(V.s==='idle'){V.x=xa;if(st.tk.mgr&&st.hangar>0){V.s='wait';V.tm=vi===0?0:.6}}
 else if(V.s==='wait'){V.tm-=dt;if(V.tm<=0){V.s='load';V.tm=.4;V.load=0}}
 else if(V.s==='load'){V.tm-=dt;if(V.tm<=0){const take=Math.min(st.hangar,tc);st.hangar-=take;V.load=take;V.s='go'}}
@@ -539,29 +545,30 @@ if(GOLD){GOLD.life-=dt;if(GOLD.life<=0)GOLD=null}
 for(let i=pops.length-1;i>=0;i--){pops[i].l-=dt;pops[i].y-=40*dt;if(pops[i].l<=0)pops.splice(i,1)}}
 
 /* revenu/s théorique (goulot) */
-function rates(){const fr=F().reduce((a,f,i)=>a+prod(i)/cyc(i),0);const depth=rowY(F().length-1)+ROW-50-HANGY;const trT=depth/trSpd(st.tr.lv)+depth/(trSpd(st.tr.lv)*1.3)+F().length*.35+.4;const trR=trCap(st.tr.lv)/trT*Math.min(TRMAX,st.tr.n||1);const tkT=(W-255)/tkSpd(st.tk.lv)+(W-255)/(tkSpd(st.tk.lv)*1.4)+.75;const tkR=tkCap(st.tk.lv)/tkT*Math.min(TKMAX,st.tk.n||1);return{fr,trR,tkR,min:Math.min(fr,trR,tkR)}}
+function rates(){normVeh();const fr=F().reduce((a,f,i)=>a+prod(i)/cyc(i),0);const depth=rowY(F().length-1)+ROW-50-HANGY;const trR=st.tr.lvs.reduce((a,l)=>a+trCap(l)/(depth/trSpd(l)+depth/(trSpd(l)*1.3)+F().length*.35+.4),0);const tkR=st.tk.lvs.reduce((a,l)=>a+tkCap(l)/((W-255)/tkSpd(l)+(W-255)/(tkSpd(l)*1.4)+.75),0);return{fr,trR,tkR,min:Math.min(fr,trR,tkR)}}
 
 /* ===== HUD ===== */
 function hud(){$('m').textContent=fmt(st.money);const allM=st.tr.mgr&&st.tk.mgr&&F().every(f=>f.mgr);$('rate').textContent=allM?fmt(rates().min)+' € / s':'Embauche des chefs';$('nameT').textContent=st.name?'Ferme de '+st.name:'Ma ferme';questUI();boostUI();$('sT').textContent='★ '+(st.stars||0)+(st.stars?' · +'+st.stars*10+' %':'');$('setT').textContent=st.sound===false?'Son coupé':'Son activé';extraUI()}
 
 /* ===== modales ===== */
 let cur=null,bn=1;
-function openUp(kind,i){cur={kind,i};$('mUp').classList.remove('hide');renderUp()}
+function openUp(kind,i){cur={kind,i,vi:0};$('mUp').classList.remove('hide');renderUp()}
 function renderUp(){if(!cur)return;const{kind,i}=cur;let title,lvl,ico,stats,costFn,mgr,mcost,miles='';
 if(kind==='f'){const f=F()[i],c=CROPS[i];title='Champ de '+c.n.toLowerCase();lvl=f.lv;ico=icoHTML(c.id);costFn=n=>fCost(i,n);mgr=f.mgr;mcost=c.M;
  const n=bn==='max'?Math.max(1,maxN(costFn)):bn;const nl=f.lv+n;stats=[['Récolte par cycle',fmt(prod(i))+' €',fmt(prod(i)/(f.lv*mul(f.lv))*nl*mul(nl))+' €'],['Variété',EVN[evo(i)]+(evo(i)?' '+'★'.repeat(evo(i)):''),''],['Ouvriers',workers(f.lv),workers(nl)>workers(f.lv)?workers(nl):''],['Durée d\'un cycle',cycLv(f.lv).toFixed(1).replace('.',',')+' s',cycLv(nl)<cycLv(f.lv)?cycLv(nl).toFixed(1).replace('.',',')+' s':'']];
  const nm=MILES.find(m=>f.lv<m);if(nm){const pm=MILES[MILES.indexOf(nm)-1]||1;miles=`Bonus ×2 au niveau ${nm}<i><b style="width:${(f.lv-pm)/(nm-pm)*100}%"></b></i>`}}
-else if(kind==='tr'){title='Tracteur';lvl=st.tr.lv;ico='<svg viewBox="0 0 60 60"><rect x="8" y="22" width="40" height="22" rx="6" fill="#2f8f4a"/><rect x="22" y="8" width="22" height="16" rx="4" fill="#22303a"/><rect x="25" y="11" width="16" height="10" rx="2" fill="#bfe1f2"/><circle cx="18" cy="46" r="8" fill="#1f1f1f"/><circle cx="18" cy="46" r="3" fill="#f2c14e"/><circle cx="42" cy="44" r="10" fill="#1f1f1f"/><circle cx="42" cy="44" r="4" fill="#f2c14e"/></svg>';costFn=n=>sCost(TRB,st.tr.lv,n);mgr=st.tr.mgr;mcost=TRM;
- const n=bn==='max'?Math.max(1,maxN(costFn)):bn;const nl=st.tr.lv+n;stats=[['Tracteurs',(st.tr.n||1)+' / '+TRMAX,''],['Capacité (chacun)',fmt(trCap(st.tr.lv)),fmt(trCap(nl))],['Vitesse',Math.round(trSpd(st.tr.lv)),Math.round(trSpd(nl))]]}
-else{title='Camion';lvl=st.tk.lv;ico='<svg viewBox="0 0 60 60"><rect x="4" y="16" width="34" height="26" rx="3" fill="#f1f3f5"/><rect x="4" y="34" width="34" height="3" fill="#2f6fdc"/><rect x="37" y="22" width="19" height="20" rx="5" fill="#2f6fdc"/><rect x="43" y="25" width="10" height="8" rx="2" fill="#bfe1f2"/><circle cx="14" cy="45" r="6" fill="#1f1f1f"/><circle cx="46" cy="45" r="6" fill="#1f1f1f"/></svg>';costFn=n=>sCost(TKB,st.tk.lv,n);mgr=st.tk.mgr;mcost=TKM;
- const n=bn==='max'?Math.max(1,maxN(costFn)):bn;const nl=st.tk.lv+n;stats=[['Camions',(st.tk.n||1)+' / '+TKMAX,''],['Capacité (chacun)',fmt(tkCap(st.tk.lv)),fmt(tkCap(nl))],['Vitesse',Math.round(tkSpd(st.tk.lv)),Math.round(tkSpd(nl))]]}
+else if(kind==='tr'){normVeh();const vi=Math.min(cur.vi||0,st.tr.lvs.length-1),L=st.tr.lvs[vi];title=st.tr.lvs.length>1?'Tracteur '+(vi+1):'Tracteur';lvl=L;ico='<svg viewBox="0 0 60 60"><rect x="8" y="22" width="40" height="22" rx="6" fill="#2f8f4a"/><rect x="22" y="8" width="22" height="16" rx="4" fill="#22303a"/><rect x="25" y="11" width="16" height="10" rx="2" fill="#bfe1f2"/><circle cx="18" cy="46" r="8" fill="#1f1f1f"/><circle cx="18" cy="46" r="3" fill="#f2c14e"/><circle cx="42" cy="44" r="10" fill="#1f1f1f"/><circle cx="42" cy="44" r="4" fill="#f2c14e"/></svg>';costFn=n=>vCost(TRB,L,n);mgr=st.tr.mgr;mcost=TRM;
+ const n=bn==='max'?Math.max(1,maxN(costFn)):bn;const nl=L+n;stats=[['Tracteurs',(st.tr.n||1)+' / '+TRMAX,''],['Capacité',fmt(trCap(L)),fmt(trCap(nl))],['Vitesse',Math.round(trSpd(L)),Math.round(trSpd(nl))]]}
+else{normVeh();const vi=Math.min(cur.vi||0,st.tk.lvs.length-1),L=st.tk.lvs[vi];title=st.tk.lvs.length>1?'Camion '+(vi+1):'Camion';lvl=L;ico='<svg viewBox="0 0 60 60"><rect x="4" y="16" width="34" height="26" rx="3" fill="#f1f3f5"/><rect x="4" y="34" width="34" height="3" fill="#2f6fdc"/><rect x="37" y="22" width="19" height="20" rx="5" fill="#2f6fdc"/><rect x="43" y="25" width="10" height="8" rx="2" fill="#bfe1f2"/><circle cx="14" cy="45" r="6" fill="#1f1f1f"/><circle cx="46" cy="45" r="6" fill="#1f1f1f"/></svg>';costFn=n=>vCost(TKB,L,n);mgr=st.tk.mgr;mcost=TKM;
+ const n=bn==='max'?Math.max(1,maxN(costFn)):bn;const nl=L+n;stats=[['Camions',(st.tk.n||1)+' / '+TKMAX,''],['Capacité',fmt(tkCap(L)),fmt(tkCap(nl))],['Vitesse',Math.round(tkSpd(L)),Math.round(tkSpd(nl))]]}
 const n=bn==='max'?Math.max(1,maxN(costFn)):bn,cost=costFn(n);
+{const vt=$('uV');if(kind==='f'||(kind==='tr'?st.tr:st.tk).lvs.length<2){vt.classList.add('hide')}else{const o=kind==='tr'?st.tr:st.tk,vi=Math.min(cur.vi||0,o.lvs.length-1);vt.classList.remove('hide');vt.innerHTML=o.lvs.map((l,k)=>`<button data-v="${k}" class="${k===vi?'on':''}">${kind==='tr'?'Tracteur':'Camion'} ${k+1}<small>niv. ${l}</small></button>`).join('');vt.querySelectorAll('button').forEach(b=>b.onclick=()=>{cur.vi=+b.dataset.v;renderUp()})}}
 $('uIco').innerHTML=ico;$('uT').textContent=title;$('uL').textContent='Niveau '+lvl;
 $('uS').innerHTML=stats.map(([a,b,c])=>`<div class="st"><span>${a}</span><b>${b}</b>${c?`<em>→ ${c}</em>`:''}</div>`).join('');
-if(kind==='f'){const f=F()[i],e=evo(i),need=EVO[e];$('uE').classList.toggle('hide',e>=EVO.length);if(e<EVO.length){const ec=evoCost(i),ok=f.lv>=need;$('uE').innerHTML=ok?`<span>Faire évoluer : ${EVN[e+1]} (récolte ×3)</span><small>${fmt(ec)} €</small>`:`<span>Évolution ${EVN[e+1]}</span><small>Disponible au niveau ${need}</small>`;$('uE').disabled=!ok||st.money<ec;$('uE').onclick=()=>{if(!ok||st.money<ec)return;st.money-=ec;f.ev=e+1;toast(CROPS[i].n+' : variété '+EVN[e+1]+' !');snd(1300,.4,.12);save();renderUp();hud()}}}else{const o=kind==='tr'?st.tr:st.tk,mx=kind==='tr'?TRMAX:TKMAX,n=Math.min(mx,o.n||1),nm=kind==='tr'?'tracteur':'camion';$('uE').classList.toggle('hide',n>=mx);if(n<mx){const vc=vehCost(kind,n+1);$('uE').innerHTML=`<span>Acheter un ${n+1}${n+1===1?'er':'e'} ${nm}</span><small>${n} / ${mx} · ${fmt(vc)} €</small>`;$('uE').disabled=st.money<vc;$('uE').onclick=()=>{if(st.money<vc)return;st.money-=vc;o.n=n+1;syncVeh();toast('Nouveau '+nm+' !');snd(1000,.3,.1);save();renderUp();hud()}}}
+if(kind==='f'){const f=F()[i],e=evo(i),need=EVO[e];$('uE').classList.toggle('hide',e>=EVO.length);if(e<EVO.length){const ec=evoCost(i),ok=f.lv>=need;$('uE').innerHTML=ok?`<span>Faire évoluer : ${EVN[e+1]} (récolte ×3)</span><small>${fmt(ec)} €</small>`:`<span>Évolution ${EVN[e+1]}</span><small>Disponible au niveau ${need}</small>`;$('uE').disabled=!ok||st.money<ec;$('uE').onclick=()=>{if(!ok||st.money<ec)return;st.money-=ec;f.ev=e+1;toast(CROPS[i].n+' : variété '+EVN[e+1]+' !');snd(1300,.4,.12);save();renderUp();hud()}}}else{const o=kind==='tr'?st.tr:st.tk,mx=kind==='tr'?TRMAX:TKMAX,n=Math.min(mx,o.n||1),nm=kind==='tr'?'tracteur':'camion';$('uE').classList.toggle('hide',n>=mx);if(n<mx){const vc=vehCost(kind,n+1);$('uE').innerHTML=`<span>Acheter un ${n+1}${n+1===1?'er':'e'} ${nm}</span><small>${n} / ${mx} · ${fmt(vc)} €</small>`;$('uE').disabled=st.money<vc;$('uE').onclick=()=>{if(st.money<vc)return;st.money-=vc;o.n=n+1;syncVeh();cur.vi=n;toast('Nouveau '+nm+' !');snd(1000,.3,.1);save();renderUp();hud()}}}
 $('uM').innerHTML=miles;$('uM').classList.toggle('hide',!miles);
 $('uB').innerHTML=`<span>Améliorer x${n}</span><small>${fmt(cost)} €</small>`;$('uB').disabled=st.money<cost;$('uB').onclick=()=>{if(st.money<cost)return;st.money-=cost;
- if(kind==='f'){const f=F()[i],b=f.lv;f.lv+=n;const m=MILES.find(m=>b<m&&f.lv>=m);if(m)toast('Niveau '+m+' : récolte ×2 !');if(workers(f.lv)>workers(b))setTimeout(()=>toast('Nouvel ouvrier dans le champ !'),m?1200:0)}else if(kind==='tr')st.tr.lv+=n;else st.tk.lv+=n;snd(700,.1);save();renderUp();hud()};
+ if(kind==='f'){const f=F()[i],b=f.lv;f.lv+=n;const m=MILES.find(m=>b<m&&f.lv>=m);if(m)toast('Niveau '+m+' : récolte ×2 !');if(workers(f.lv)>workers(b))setTimeout(()=>toast('Nouvel ouvrier dans le champ !'),m?1200:0)}else{const o=kind==='tr'?st.tr:st.tk,vi=Math.min(cur.vi||0,o.lvs.length-1);o.lvs[vi]+=n;o.lv=Math.max(...o.lvs)}snd(700,.1);save();renderUp();hud()};
 const who=kind==='f'?'Chef de champ':kind==='tr'?'Chauffeur de tracteur':'Chauffeur de camion';
 $('uH').classList.toggle('hide',mgr);$('uH').innerHTML=`<span>Embaucher : ${who}</span><small>Bosse tout seul, même hors ligne · ${fmt(mcost)} €</small>`;$('uH').disabled=st.money<mcost;
 $('uH').onclick=()=>{if(st.money<mcost)return;st.money-=mcost;if(kind==='f')F()[i].mgr=true;else if(kind==='tr')st.tr.mgr=true;else st.tk.mgr=true;snd(900,.2);toast(who+' embauché !');save();renderUp();hud()};
