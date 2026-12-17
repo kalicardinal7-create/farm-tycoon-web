@@ -412,10 +412,13 @@ function tractor(x,y,load,moving,T){ctx.save();ctx.translate(x,y);shadow(0,52,28
  ctx.restore();if(moving&&Math.random()<.25)puff(x+16,y-38)}
 function truck(x,y,load,dir,moving,T){ctx.save();ctx.translate(x,y);shadow(0,4,48,5.5);ctx.scale(dir,1);const rot=moving?T*10:0;
  // caisse
- pill(-44,-40,56,36,5,lg(0,-40,0,-4,['#ffffff','#dfe4ea']));
- ctx.fillStyle=tsk()[1];ctx.fillRect(-43,-18,54,5);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(-42,-38,52,3);
- ctx.fillStyle='#2f6fdc';ctx.font='800 9px Inter';ctx.textAlign='center';ctx.textBaseline='middle';ctx.save();ctx.scale(dir,1);ctx.fillText('FERME',-16*dir,-29);ctx.restore();
- if(load>0){for(let i=0;i<3;i++){pill(-40+i*16,-52,13,12,2,lg(0,-52,0,-40,['#dba66e','#a8713f']))}}
+ const sk=st.tskin,xm=XMAS[sk];
+ pill(-44,-40,56,36,5,lg(0,-40,0,-4,sk==='noel'?['#3c9a4e','#22703a']:['#ffffff','#dfe4ea']));
+ ctx.fillStyle=sk==='noel'?'#f2c14e':tsk()[1];ctx.fillRect(-43,-18,54,5);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(-42,-38,52,3);
+ ctx.fillStyle=sk==='noel'?'#ffe48a':sk==='neige'?'#3d86c0':'#2f6fdc';ctx.font='800 9px Inter';ctx.textAlign='center';ctx.textBaseline='middle';ctx.save();ctx.scale(dir,1);ctx.fillText(sk==='noel'?'NOËL':sk==='neige'?'❄ NEIGE':'FERME',-16*dir,-29);ctx.restore();
+ if(xm){const L=['#ff5a4e','#ffd84a','#4fd16a','#5ab4ff'];for(let i=0;i<7;i++){const on=((T*3|0)+i)%2;ctx.fillStyle=on?L[i%4]:'rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(-40+i*8,-35+(i%2?2:0),2.2,0,7);ctx.fill()}
+  ctx.fillStyle='#fff';pill(-45,-44,58,4,2,'#ffffff');pill(13,-38,22,4,2,'#ffffff')}
+ if(load>0){for(let i=0;i<3;i++){if(xm){const c=[['#ff5a4e','#c62f26'],['#4fd16a','#2b9a44'],['#5ab4ff','#2f6fdc']][i];pill(-40+i*16,-54,13,13,2,lg(0,-54,0,-41,c));ctx.fillStyle='#ffd84a';ctx.fillRect(-34.5+i*16,-54,2,13);ctx.fillRect(-40+i*16,-48.5,13,2)}else pill(-40+i*16,-52,13,12,2,lg(0,-52,0,-40,['#dba66e','#a8713f']))}}
  // cabine
  ctx.beginPath();ctx.moveTo(13,-4);ctx.lineTo(13,-30);ctx.quadraticCurveTo(13,-34,18,-34);ctx.lineTo(30,-34);ctx.quadraticCurveTo(36,-34,39,-24);ctx.lineTo(43,-14);ctx.quadraticCurveTo(45,-10,45,-6);ctx.lineTo(45,-4);ctx.closePath();
  ctx.fillStyle=lg(0,-34,0,-4,tsk());ctx.fill();ol();
@@ -694,7 +697,8 @@ function openTro(){msg(`<h3>Trophées</h3><p>${TRO.filter(troDone).length} / ${T
 /* ===== boutique ===== */
 const SK={noel:['#f5f7fa','#d9dee4','#aab3bd'],pumpkin:['#ffb066','#f08a24','#c2650f'],love:['#ff9ec4','#e85a8a','#b83a68'],spring:['#b7f27a','#7cc84a','#559a2e'],sun:['#fff07a','#f5c542','#c99a12'],green:['#4cc06c','#2f8f4a','#22703a'],red:['#f0645a','#c93a30','#9c2a22'],blue:['#5a97f5','#2f6fdc','#2156b0'],gold:['#ffe48a','#e0a21a','#b07a0a'],black:['#5a5f66','#33373c','#1e2124']};
 const skc=()=>SK[st.skin||'green']||SK.green;
-const TSK={blue:['#5a97f5','#2f6fdc','#2156b0'],red:['#f0645a','#c93a30','#9c2a22'],black:['#5a5f66','#33373c','#1e2124'],gold:['#ffe48a','#e0a21a','#b07a0a']};
+const TSK={blue:['#5a97f5','#2f6fdc','#2156b0'],red:['#f0645a','#c93a30','#9c2a22'],black:['#5a5f66','#33373c','#1e2124'],gold:['#ffe48a','#e0a21a','#b07a0a'],noel:['#f0645a','#d1312a','#951c17'],neige:['#bfe6ff','#6fb6e8','#3d86c0']};
+const XMAS={noel:1,neige:1};
 const tsk=()=>TSK[st.tskin||'blue']||TSK.blue;
 const HSK={paille:[['#f6d27a','#d9a94a'],['#fbe39a','#e2b55a'],'#b5452f'],cowboy:[['#a8703f','#7a4a22'],['#b98050','#8a5630'],'#3a2412'],rouge:[['#e8655a','#b8352a'],['#f07a6e','#c9402f'],'#fff'],noir:[['#4a4f55','#2a2d31'],['#5a5f66','#33373c'],'#c9a227']};
 const hsk=()=>HSK[st.hskin||'paille']||HSK.paille;
@@ -707,7 +711,7 @@ const ICO={gem:'<svg viewBox="0 0 24 24"><path d="M12 2l7 7-7 13L5 9z" fill="#6f
  chef:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="#f1c39b"/><path d="M5 10a7 6 0 0 1 14 0z" fill="#2e7d4f"/><rect x="12" y="8" width="8" height="3" rx="1.5" fill="#1d6239"/></svg>',
  gift:'<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2" fill="#e85a4f"/><rect x="10.5" y="9" width="3" height="12" fill="#ffe48a"/><path d="M12 9c-2-4-6-4-6-1 0 1 2 1 6 1zm0 0c2-4 6-4 6-1 0 1-2 1-6 1z" fill="#ffe48a"/></svg>'};
 const trIco=c=>`<svg viewBox="0 0 60 60"><rect x="8" y="22" width="40" height="22" rx="6" fill="${c[1]}"/><rect x="22" y="8" width="22" height="16" rx="4" fill="#22303a"/><rect x="25" y="11" width="16" height="10" rx="2" fill="#bfe1f2"/><circle cx="18" cy="46" r="8" fill="#1f1f1f"/><circle cx="42" cy="44" r="10" fill="#1f1f1f"/></svg>`;
-const tkIco=c=>`<svg viewBox="0 0 60 60"><rect x="4" y="16" width="34" height="26" rx="3" fill="#f1f3f5"/><rect x="37" y="22" width="19" height="20" rx="5" fill="${c[1]}"/><rect x="43" y="25" width="10" height="8" rx="2" fill="#bfe1f2"/><circle cx="14" cy="45" r="6" fill="#1f1f1f"/><circle cx="46" cy="45" r="6" fill="#1f1f1f"/></svg>`;
+const tkIco=c=>`<svg viewBox="0 0 60 60"><rect x="4" y="16" width="34" height="26" rx="3" fill="#f1f3f5"/><rect x="37" y="22" width="19" height="20" rx="5" fill="${c[1]}"/><rect x="43" y="25" width="10" height="8" rx="2" fill="#bfe1f2"/><circle cx="14" cy="45" r="6" fill="#1f1f1f"/><circle cx="46" cy="45" r="6" fill="#1f1f1f"/>${c[3]||''}</svg>`;
 const hatIco=h=>`<svg viewBox="0 0 60 60"><ellipse cx="30" cy="38" rx="24" ry="7" fill="${h[0][1]}"/><path d="M16 38a14 14 0 0 1 28 0z" fill="${h[1][0]}"/><rect x="16" y="33" width="28" height="4" fill="${h[2]}"/></svg>`;
 const nextAnimal=()=>ANIM.findIndex((a,k)=>!aLv(k)&&(k===0||aLv(k-1)>0));
 const SHOP=[
@@ -730,7 +734,7 @@ const SHOP=[
  {sec:'Ferme',id:'perm',n:'Engrais magique',d:'+25 % de production pour toujours',c:300,ico:ICO.sprout,f:()=>{st.perm=(st.perm||0)+1}},
  {sec:'Ferme',id:'off',n:'Grand entrepôt',d:'+2 h de gains hors ligne',c:80,ico:ICO.box,f:()=>{st.offH=(st.offH||0)+1}},
  ...[['red','Tracteur rouge',150],['blue','Tracteur bleu',150],['black','Tracteur noir',200],['gold','Tracteur doré',500]].map(([id,n,c])=>({sec:'Skins',id:'t_'+id,n,c,ico:trIco(SK[id]),skin:['skins','skin',id]})),
- ...[['red','Camion rouge',150],['black','Camion noir',200],['gold','Camion doré',500]].map(([id,n,c])=>({sec:'Skins',id:'k_'+id,n,c,ico:tkIco(TSK[id]),skin:['tskins','tskin',id]})),
+ ...[['red','Camion rouge',150],['black','Camion noir',200],['gold','Camion doré',500],['noel','Camion de Noël',250],['neige','Camion des neiges',180]].map(([id,n,c])=>({sec:'Skins',id:'k_'+id,n,c,ico:tkIco(XMAS[id]?[...TSK[id],`<rect x="3" y="13" width="36" height="5" rx="2.5" fill="#fff"/><rect x="37" y="19" width="19" height="4" rx="2" fill="#fff"/>`+(id==='noel'?'<rect x="4" y="18" width="34" height="24" fill="#2b8a40"/><circle cx="10" cy="20" r="2" fill="#ffd84a"/><circle cx="18" cy="20" r="2" fill="#ff5a4e"/><circle cx="26" cy="20" r="2" fill="#4fd16a"/><circle cx="34" cy="20" r="2" fill="#5ab4ff"/>':'')]:TSK[id]),skin:['tskins','tskin',id]})),
  ...[['cowboy','Chapeaux de cowboy',120],['rouge','Chapeaux rouges',120],['noir','Chapeaux chic',200]].map(([id,n,c])=>({sec:'Skins',id:'h_'+id,n,c,ico:hatIco(HSK[id]),skin:['hskins','hskin',id]}))];
 function openShop(){const g=st.gems||0;let html=`<h3>Boutique</h3><p><b class="gm">${g} gemmes</b></p>`,sec='';
  for(const it of SHOP){if(APP&&it.id==='ad')continue;if(it.sec!==sec){sec=it.sec;html+=`<p class="shh">${sec}</p>`}
